@@ -1,17 +1,15 @@
 package wonit.chainone.backend.domain.company.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
-import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,13 +18,12 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import wonit.chainone.backend.domain.company.dto.request.CompanySignupRequest;
 import wonit.chainone.backend.domain.company.dto.response.CompanySignupResponse;
+import wonit.chainone.backend.domain.company.dto.response.LoginIdCheckResponse;
 import wonit.chainone.backend.domain.company.dto.response.SignupAvailabilityResponse;
 import wonit.chainone.backend.domain.company.dto.response.SignupTermResponse;
 import wonit.chainone.backend.domain.company.dto.response.IndustryOptionResponse;
-import wonit.chainone.backend.domain.company.dto.response.LoginIdCheckResponse;
 import wonit.chainone.backend.domain.company.service.CompanySignupService;
 import wonit.chainone.backend.global.apiPayload.ApiResponse;
-import wonit.chainone.backend.global.code.GeneralSuccessCode;
 
 @RestController
 @RequestMapping("/api/v1/companies")
@@ -72,9 +69,8 @@ public class CompanySignupController {
     }
 
     @GetMapping("/check-id")
-    @Operation(summary = "아이디 중복 확인", description = "회원가입 화면에서 입력한 아이디가 이미 쓰이는지 확인합니다. 같은 loginId가 없으면 available이 true입니다.")
-    public ApiResponse<LoginIdCheckResponse> checkLoginId(
-            @Parameter(description = "확인할 아이디", required = true) @RequestParam @NotBlank String loginId) {
-        return ApiResponse.onSuccess(GeneralSuccessCode.OK.getMessage(), companySignupService.checkLoginId(loginId));
+    @Operation(summary = "아이디 중복 확인", description = "같은 loginId가 없으면 available이 true입니다.")
+    public ApiResponse<LoginIdCheckResponse> checkLoginId(@RequestParam @jakarta.validation.constraints.NotBlank String loginId) {
+        return ApiResponse.onSuccess("요청이 성공했습니다.", companySignupService.checkLoginId(loginId));
     }
 }

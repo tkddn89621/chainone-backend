@@ -1,11 +1,11 @@
 package wonit.chainone.backend.domain.company.repository;
 
 import java.math.BigDecimal;
-import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -33,11 +33,14 @@ public interface AlertRepository extends JpaRepository<Alert, Long> {
             """)
     List<Alert> findActiveByCompanyIds(@Param("companyIds") Collection<Long> companyIds,
                                        @Param("now") LocalDateTime now);
+
+    @Query("""
             select count(distinct a.company.id) from Alert a
             where (a.endAt is null or a.endAt > :now) and a.totalScore >= :minScore
             """)
     long countActiveCompaniesWithScoreAtLeast(@Param("now") LocalDateTime now,
                                               @Param("minScore") BigDecimal minScore);
+
     // 기업의 진행 중인 경보 중 점수가 가장 높은 것. 이벤트 반영이 겹치지 않게 잠근다
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
@@ -51,6 +54,8 @@ public interface AlertRepository extends JpaRepository<Alert, Long> {
 
     @Query("select a from Alert a join fetch a.company where a.id = :alertId")
     Optional<Alert> findWithCompanyById(@Param("alertId") Long alertId);
+
+    @Query("""
             select a from Alert a join fetch a.company
             where a.company.id in :companyIds and (a.endAt is null or a.endAt > :now)
             order by a.totalScore desc, a.id desc

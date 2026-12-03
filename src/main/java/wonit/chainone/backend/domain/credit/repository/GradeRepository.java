@@ -31,8 +31,6 @@ public interface GradeRepository extends JpaRepository<Grade, Long> {
             """)
     List<Grade> findRecentAnyForCompanies(@Param("companyIds") Collection<Long> companyIds);
 
-    List<Grade> findByCompanyIdInOrderByCalculatedAtDescIdDesc(Collection<Long> companyIds);
-
     /** 기업마다 최신 등급 한 줄만 조회합니다. 산출일시가 가장 늦은 등급이고, 같으면 id가 큰 등급입니다. */
     @Query("""
             SELECT grade FROM Grade grade
@@ -47,7 +45,8 @@ public interface GradeRepository extends JpaRepository<Grade, Long> {
             )
             """)
     List<Grade> findLatestByCompanyIds(@Param("companyIds") Collection<Long> companyIds);
-    List<Grade> findRecentForCompanies(@Param("companyIds") Collection<Long> companyIds);
+
+    List<Grade> findByCompanyIdInOrderByCalculatedAtDescIdDesc(Collection<Long> companyIds);
 
     Optional<Grade> findFirstByCompanyIdOrderByCalculatedAtDescIdDesc(Long companyId);
 

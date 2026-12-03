@@ -1,10 +1,10 @@
 package wonit.chainone.backend.domain.credit.repository;
 
-import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,10 +15,6 @@ import wonit.chainone.backend.domain.credit.entity.LimitApplication;
 import wonit.chainone.backend.domain.credit.enums.LimitApplicationStatus;
 
 public interface LimitApplicationRepository extends JpaRepository<LimitApplication, Long> {
-    long countByStatus(LimitApplicationStatus status);
-
-    long countByStatusIn(Collection<LimitApplicationStatus> statuses);
-
     @Query(value = """
             select a from LimitApplication a
             join fetch a.supplierCompany s join fetch a.buyerCompany
@@ -77,6 +73,10 @@ public interface LimitApplicationRepository extends JpaRepository<LimitApplicati
             """)
     Optional<LimitApplication> findDetailById(@Param("id") Long id);
 
+    long countByStatus(LimitApplicationStatus status);
+
+    long countByStatusIn(Collection<LimitApplicationStatus> statuses);
+
     @Query("""
             select a from LimitApplication a join fetch a.buyerCompany
             where a.supplierCompany.id = :supplierId
@@ -90,6 +90,7 @@ public interface LimitApplicationRepository extends JpaRepository<LimitApplicati
             """)
     List<LimitApplication> findBySupplierAndBuyer(@Param("supplierId") Long supplierId,
                                                   @Param("buyerId") Long buyerId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from LimitApplication a join fetch a.supplierCompany where a.id = :id")
     Optional<LimitApplication> findForGuarantee(@Param("id") Long id);

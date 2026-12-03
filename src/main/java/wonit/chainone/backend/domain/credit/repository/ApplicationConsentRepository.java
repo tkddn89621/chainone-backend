@@ -13,5 +13,4 @@ public interface ApplicationConsentRepository extends JpaRepository<ApplicationC
             order by consent.agreedAt, consent.id
             """)
     List<ApplicationConsent> findByApplicationIdWithTerm(@Param("applicationId") Long applicationId);
-
 }

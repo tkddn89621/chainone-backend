@@ -11,10 +11,10 @@ import org.springframework.transaction.annotation.Transactional;
 import wonit.chainone.backend.domain.company.dto.request.CompanySignupRequest;
 import wonit.chainone.backend.domain.company.dto.request.TermConsentRequest;
 import wonit.chainone.backend.domain.company.dto.response.CompanySignupResponse;
+import wonit.chainone.backend.domain.company.dto.response.LoginIdCheckResponse;
 import wonit.chainone.backend.domain.company.dto.response.SignupAvailabilityResponse;
 import wonit.chainone.backend.domain.company.dto.response.SignupTermResponse;
 import wonit.chainone.backend.domain.company.dto.response.IndustryOptionResponse;
-import wonit.chainone.backend.domain.company.dto.response.LoginIdCheckResponse;
 import wonit.chainone.backend.domain.company.entity.Company;
 import wonit.chainone.backend.domain.company.enums.CompanyStatus;
 import wonit.chainone.backend.domain.company.enums.Industry;
@@ -60,10 +60,6 @@ public class CompanySignupService {
         return Arrays.stream(Industry.values())
                 .map(industry -> new IndustryOptionResponse(industry.name(), industry.getLabel()))
                 .toList();
-    // 회원가입 신청 시 중복 검사와 같은 기준(loginId 완전 일치)으로 확인한다.
-    @Transactional(readOnly = true)
-    public LoginIdCheckResponse checkLoginId(String loginId) {
-        return new LoginIdCheckResponse(!companyRepository.existsByLoginId(loginId));
     }
 
     @Transactional
@@ -139,5 +135,11 @@ public class CompanySignupService {
         companyTermRepository.saveAll(companyTerms);
         return new CompanySignupResponse(company.getId(), company.getLoginId(), company.getCompanyName(),
                 company.getBusinessNumber(), company.getCreatedAt(), company.getStatus());
+    }
+
+    // 회원가입 신청 시 중복 검사와 같은 기준(loginId 완전 일치)으로 확인한다.
+    @Transactional(readOnly = true)
+    public LoginIdCheckResponse checkLoginId(String loginId) {
+        return new LoginIdCheckResponse(!companyRepository.existsByLoginId(loginId));
     }
 }

@@ -107,6 +107,8 @@ public class Loan extends BaseEntity {
         this.reviewStatus = LoanReviewStatus.APPROVED;
         this.loanExecutionDate = executionDate;
         this.loanExpirationDate = expirationDate;
+    }
+
     // 심사 대기 중인 신청을 사유와 함께 거절한다. status는 정해진 거절 값이 없어 그대로 둔다
     public void reject(Employee reviewer, String reason) {
         if (reviewStatus != LoanReviewStatus.PENDING) {

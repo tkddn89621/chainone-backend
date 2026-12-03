@@ -2,10 +2,9 @@ package wonit.chainone.backend.domain.company.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -26,7 +25,6 @@ import wonit.chainone.backend.domain.company.dto.response.SignupAvailabilityResp
 import wonit.chainone.backend.domain.company.dto.response.SignupTermResponse;
 import wonit.chainone.backend.domain.company.dto.response.IndustryOptionResponse;
 import java.util.List;
-import wonit.chainone.backend.domain.company.dto.response.LoginIdCheckResponse;
 import wonit.chainone.backend.domain.company.enums.CompanyStatus;
 import wonit.chainone.backend.domain.company.service.CompanySignupService;
 import wonit.chainone.backend.global.handler.GlobalExceptionHandler;
@@ -125,40 +123,6 @@ class CompanySignupControllerTest {
         mockMvc.perform(get("/api/v1/companies/signup/login-id-availability")
                         .param("loginId", "A"))
                 .andExpect(status().isBadRequest());
-    void anonymousCanCheckAvailableLoginId() throws Exception {
-        when(signupService.checkLoginId("company1")).thenReturn(new LoginIdCheckResponse(true));
-
-        mockMvc.perform(get("/api/v1/companies/check-id").param("loginId", "company1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.isSuccess").value(true))
-                .andExpect(jsonPath("$.code").value("COMMON2000"))
-                .andExpect(jsonPath("$.message").value("성공적으로 처리되었습니다."))
-                .andExpect(jsonPath("$.result.available").value(true));
-    }
-
-    @Test
-    void checkLoginIdReturnsUnavailableWhenTaken() throws Exception {
-        when(signupService.checkLoginId("taken")).thenReturn(new LoginIdCheckResponse(false));
-
-        mockMvc.perform(get("/api/v1/companies/check-id").param("loginId", "taken"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.result.available").value(false));
-    }
-
-    @Test
-    void checkLoginIdWithoutParameterReturnsBadRequest() throws Exception {
-        mockMvc.perform(get("/api/v1/companies/check-id"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("COMMON4000"));
-        verifyNoInteractions(signupService);
-    }
-
-    @Test
-    void checkLoginIdWithBlankParameterReturnsBadRequest() throws Exception {
-        mockMvc.perform(get("/api/v1/companies/check-id").param("loginId", " "))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("COMMON4000"));
-        verifyNoInteractions(signupService);
     }
 
     @SpringBootConfiguration
