@@ -12,6 +12,8 @@ import org.springframework.data.repository.query.Param;
 import wonit.chainone.backend.domain.loan.enums.LoanStatus;
 
 public interface LoanRepository extends JpaRepository<Loan, Long> {
+    boolean existsByOrderIdAndStatusNot(Long orderId, LoanStatus status);
+
     long countByReviewStatus(LoanReviewStatus reviewStatus);
 
     @Query("""

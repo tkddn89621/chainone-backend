@@ -85,6 +85,30 @@ public class SecurityConfig {
                 } else if (error.getCause() instanceof JwtValidationException validation
                         && validation.getErrors().stream().anyMatch(detail ->
                                 detail.getDescription() != null && detail.getDescription().startsWith("Jwt expired at"))) {
+        var orderList = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/v1/companies/orders");
+        var orderDetail = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/v1/companies/orders/{orderId}");
+        var orderRegistration = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders");
+        var orderAcceptance = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/accept");
+        var deliveryRegistration = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/deliveries");
+        var receiptConfirmation = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/deliveries/confirm");
+        var paymentRegistration = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/payments");
+        var paymentConfirmation = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/payments/confirm");
+        var paymentNotReceived = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/payments/not-received");
+        var orderCancellation = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/cancel");
+        var orderRejection = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/reject");
+        AuthenticationEntryPoint authenticationEntryPoint = (request, response, error) -> {
+            AuthErrorCode code = AuthErrorCode.TOKEN_INVALID;
+            if (orderList.matches(request) || orderDetail.matches(request)
+                    || orderRegistration.matches(request) || orderAcceptance.matches(request)
+                    || deliveryRegistration.matches(request) || receiptConfirmation.matches(request)
+                    || paymentRegistration.matches(request) || paymentConfirmation.matches(request)
+                    || paymentNotReceived.matches(request) || orderCancellation.matches(request)
+                    || orderRejection.matches(request)) {
+                if (request.getHeader("Authorization") == null) {
+                    code = AuthErrorCode.TOKEN_NOT_EXIST;
+                } else if (error.getCause() instanceof JwtValidationException validation
+                        && validation.getErrors().stream().anyMatch(detail -> detail.getDescription() != null
+                                && detail.getDescription().startsWith("Jwt expired at"))) {
                     code = AuthErrorCode.TOKEN_EXPIRED;
                 }
             }
@@ -120,6 +144,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/employees/review/dashboard").hasAnyRole("ADMIN", "REVIEWER")
                         .requestMatchers("/api/v1/employees/review/**").hasRole("REVIEWER")
                         .requestMatchers(employeeOperationsEndpoints).hasRole("ADMIN")
+                        .requestMatchers(orderRegistration, orderAcceptance, deliveryRegistration,
+                                receiptConfirmation, paymentRegistration, paymentConfirmation, paymentNotReceived,
+                                orderCancellation, orderRejection).hasRole("COMPANY")
                         .requestMatchers("/api/v1/employees/**").hasAnyRole("ADMIN", "REVIEWER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/credit-infos", "/api/v1/credit-infos/logs")
                                 .hasRole("REVIEWER")
