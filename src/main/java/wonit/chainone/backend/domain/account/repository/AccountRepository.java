@@ -4,4 +4,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import wonit.chainone.backend.domain.account.entity.Account;
 
 public interface AccountRepository extends JpaRepository<Account, Long> {
+    java.util.List<Account> findByCompanyIdOrderByIdAsc(Long companyId);
 }

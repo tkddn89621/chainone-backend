@@ -6,6 +6,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import wonit.chainone.backend.domain.account.repository.AccountRepository;
 import wonit.chainone.backend.domain.company.dto.request.PasswordChangeRequest;
 import wonit.chainone.backend.domain.company.dto.response.CompanyProfileResponse;
 import wonit.chainone.backend.domain.company.entity.Company;
@@ -21,6 +22,7 @@ import wonit.chainone.backend.global.security.CurrentCompany;
 public class CompanyProfileService {
     private final CompanyRepository companyRepository;
     private final CompanyTermRepository companyTermRepository;
+    private final AccountRepository accountRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
@@ -41,7 +43,11 @@ public class CompanyProfileService {
                 company.getIndustry() == null ? null : company.getIndustry().getLabel(),
                 company.getPostalCode(), company.getAddress(), company.getAddressDetail(),
                 company.getContactName(), company.getContactPhone(), company.getContactEmail(),
-                company.getCreatedAt(), terms);
+                company.getCreatedAt(), terms,
+                accountRepository.findByCompanyIdOrderByIdAsc(company.getId()).stream()
+                        .map(account -> new CompanyProfileResponse.AccountItem(
+                                account.getId(), account.getBankCode(), account.getAccountCode()))
+                        .toList());
     }
 
     @Transactional
