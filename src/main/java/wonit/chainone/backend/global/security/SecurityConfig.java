@@ -123,7 +123,11 @@ public class SecurityConfig {
                         .requestMatchers(creditInfoEndpoints).hasRole("REVIEWER")
                         .requestMatchers(employeeOperationsEndpoints).hasRole("ADMIN")
                         .requestMatchers("/api/v1/employees/**").hasAnyRole("ADMIN", "REVIEWER", "LOAN")
-                        .requestMatchers("/api/v1/companies/**").hasRole("COMPANY")
+                        // 기업 전용 처리(발주 진행, 생산자금). 나머지 기업 API는 컨트롤러에서 accountType으로 확인한다.
+                        .requestMatchers(HttpMethod.POST, "/api/v1/companies/orders", "/api/v1/companies/orders/**")
+                                .hasRole("COMPANY")
+                        .requestMatchers("/api/v1/companies/loans", "/api/v1/companies/limit-applications",
+                                "/api/v1/companies/grade").hasRole("COMPANY")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))
