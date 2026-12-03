@@ -143,6 +143,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/companies/login", "/api/v1/auth/employees/login",
                                 "/api/v1/companies/signup",
                                 "/api/v1/companies/signup/**",
+                                "/api/v1/companies/signup", "/api/v1/companies/check-id",
                                 "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/v1/employees/review/dashboard").hasAnyRole("ADMIN", "REVIEWER")
                         .requestMatchers("/api/v1/employees/review/**").hasRole("REVIEWER")
