@@ -35,7 +35,7 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
             from Company c
             where c.status = :status and c.id <> :companyId
               and (:query = '' or locate(:query, c.companyName) > 0
-                   or locate(:query, c.industry) > 0 or locate(:query, c.businessNumber) > 0
+                   or locate(:query, c.businessNumber) > 0
                    or (replace(:query, '-', '') <> '' and
                        locate(replace(:query, '-', ''), replace(c.businessNumber, '-', '')) > 0))
             order by c.id

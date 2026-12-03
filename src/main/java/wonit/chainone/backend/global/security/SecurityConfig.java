@@ -2,6 +2,8 @@ package wonit.chainone.backend.global.security;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -11,13 +13,13 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.JwtValidationException;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
@@ -29,6 +31,9 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import tools.jackson.databind.json.JsonMapper;
 import wonit.chainone.backend.global.apiPayload.ApiResponse;
 import wonit.chainone.backend.global.security.exception.AuthErrorCode;
@@ -66,6 +71,7 @@ public class SecurityConfig {
         authorities.setAuthorityPrefix("ROLE_");
         JwtAuthenticationConverter jwtConverter = new JwtAuthenticationConverter();
         jwtConverter.setJwtGrantedAuthoritiesConverter(authorities);
+        // 운영(ADMIN) 전용 화면: 가입 승인, 기업 계정, 처리·조회 기록
         var employeeOperationsEndpoints = new OrRequestMatcher(
                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/v1/employees/companies/signups"),
                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/v1/employees/companies/{companyId}/signup"),
@@ -73,47 +79,12 @@ public class SecurityConfig {
                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/employees/companies/{companyId}/reject"),
                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/v1/employees/companies/locks"),
                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/v1/employees/logs"));
-        var counterparties = PathPatternRequestMatcher.withDefaults().matcher(
-                org.springframework.http.HttpMethod.GET, "/api/v1/companies/counterparties");
-        var companySearch = PathPatternRequestMatcher.withDefaults().matcher(
-                org.springframework.http.HttpMethod.GET, "/api/v1/companies/counterparties/search");
-        var companyDetail = PathPatternRequestMatcher.withDefaults().matcher(
-                org.springframework.http.HttpMethod.GET, "/api/v1/companies/counterparties/{companyId:-?[0-9]+}");
+        // 심사(REVIEWER) 전용 화면: 기업 심사 정보 조회·수정·수정 이력
+        var creditInfoEndpoints = new OrRequestMatcher(
+                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/v1/employees/credit-infos"),
+                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/v1/employees/credit-infos/logs"),
+                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/employees/companies/{companyId}/credit-infos"));
         AuthenticationEntryPoint authenticationEntryPoint = (request, response, error) -> {
-            AuthErrorCode code = AuthErrorCode.TOKEN_INVALID;
-            if (counterparties.matches(request) || companySearch.matches(request) || companyDetail.matches(request)) {
-                if (request.getHeader("Authorization") == null) {
-                    code = AuthErrorCode.TOKEN_NOT_EXIST;
-                } else if (error.getCause() instanceof JwtValidationException validation
-                        && validation.getErrors().stream().anyMatch(detail ->
-                                detail.getDescription() != null && detail.getDescription().startsWith("Jwt expired at"))) {
-        var orderList = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/v1/companies/orders");
-        var orderDetail = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/v1/companies/orders/{orderId}");
-        var orderRegistration = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders");
-        var orderAcceptance = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/accept");
-        var deliveryRegistration = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/deliveries");
-        var receiptConfirmation = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/deliveries/confirm");
-        var paymentRegistration = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/payments");
-        var paymentConfirmation = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/payments/confirm");
-        var paymentNotReceived = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/payments/not-received");
-        var orderCancellation = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/cancel");
-        var orderRejection = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/companies/orders/{orderId}/reject");
-        AuthenticationEntryPoint authenticationEntryPoint = (request, response, error) -> {
-            AuthErrorCode code = AuthErrorCode.TOKEN_INVALID;
-            if (orderList.matches(request) || orderDetail.matches(request)
-                    || orderRegistration.matches(request) || orderAcceptance.matches(request)
-                    || deliveryRegistration.matches(request) || receiptConfirmation.matches(request)
-                    || paymentRegistration.matches(request) || paymentConfirmation.matches(request)
-                    || paymentNotReceived.matches(request) || orderCancellation.matches(request)
-                    || orderRejection.matches(request)) {
-                if (request.getHeader("Authorization") == null) {
-                    code = AuthErrorCode.TOKEN_NOT_EXIST;
-                } else if (error.getCause() instanceof JwtValidationException validation
-                        && validation.getErrors().stream().anyMatch(detail -> detail.getDescription() != null
-                                && detail.getDescription().startsWith("Jwt expired at"))) {
-                    code = AuthErrorCode.TOKEN_EXPIRED;
-                }
-            }
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             AuthErrorCode authError = AuthErrorCode.TOKEN_INVALID;
@@ -131,34 +102,28 @@ public class SecurityConfig {
             }
             jsonMapper.writeValue(response.getOutputStream(),
                     ApiResponse.onFailure(authError, null));
-                    ApiResponse.onFailure(code, null));
-                    ApiResponse.onFailure(resolveAuthErrorCode(error), null));
         };
 
         http.csrf(csrf -> csrf.disable())
+                .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/v1/auth/companies/login", "/api/v1/auth/employees/login",
+                                "/api/v1/auth/employees/network",
                                 "/api/v1/companies/signup",
                                 "/api/v1/companies/signup/**",
-                                "/api/v1/companies/signup", "/api/v1/companies/check-id",
+                                "/api/v1/companies/check-id",
+                                "/api/v1/terms",
                                 "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/v1/employees/review/dashboard").hasAnyRole("ADMIN", "REVIEWER")
                         .requestMatchers("/api/v1/employees/review/**").hasRole("REVIEWER")
+                        .requestMatchers(creditInfoEndpoints).hasRole("REVIEWER")
                         .requestMatchers(employeeOperationsEndpoints).hasRole("ADMIN")
-                        .requestMatchers(orderRegistration, orderAcceptance, deliveryRegistration,
-                                receiptConfirmation, paymentRegistration, paymentConfirmation, paymentNotReceived,
-                                orderCancellation, orderRejection).hasRole("COMPANY")
-                        .requestMatchers("/api/v1/companies/loans", "/api/v1/companies/limit-applications",
-                                "/api/v1/companies/grade").hasRole("COMPANY")
-                        .requestMatchers("/api/v1/employees/**").hasAnyRole("ADMIN", "REVIEWER")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/credit-infos", "/api/v1/credit-infos/logs")
-                                .hasRole("REVIEWER")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/companies/{companyId}/credit-infos").hasRole("REVIEWER")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/loans", "/api/v1/loans/{loanId}")
-                        .hasAnyRole("REVIEWER", "ADMIN")
+                        .requestMatchers("/api/v1/employees/**").hasAnyRole("ADMIN", "REVIEWER", "LOAN")
+                        .requestMatchers("/api/v1/companies/**").hasRole("COMPANY")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))
@@ -172,6 +137,21 @@ public class SecurityConfig {
                                     ApiResponse.onFailure(AuthErrorCode.ACCESS_DENIED, null));
                         }));
         return http.build();
+    }
+
+    // 프론트 개발 서버·배포 주소에서 오는 호출을 허용한다. 주소는 CORS_ALLOWED_ORIGINS 환경변수(쉼표 구분)로 바꾼다.
+    @Bean
+    CorsConfigurationSource corsConfigurationSource(
+            @Value("${cors.allowed-origins:http://localhost:5173}") String allowedOrigins) {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim).filter(origin -> !origin.isEmpty()).toList());
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowCredentials(true);
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
     }
 
     // 토큰 없음/만료/위조를 구분해 응답 코드를 정한다.

@@ -21,6 +21,20 @@ import wonit.chainone.backend.global.apiPayload.ApiResponse;
 public class EmployeeSummaryController {
     private final EmployeeSummaryService summaryService;
 
+    @GetMapping
+    @Operation(summary = "업무 현황 요약 조회",
+            description = "로그인한 직원의 역할에 맞는 업무 현황을 돌려줍니다. REVIEWER=심사, LOAN=여신, ADMIN=운영")
+    public ApiResponse<?> summary(@AuthenticationPrincipal Jwt jwt) {
+        String role = jwt.getClaimAsString("role");
+        if ("ADMIN".equals(role)) {
+            return ApiResponse.onSuccess("운영 업무 현황을 조회했습니다.", summaryService.operation(jwt));
+        }
+        if ("LOAN".equals(role)) {
+            return ApiResponse.onSuccess("여신 업무 현황을 조회했습니다.", summaryService.loan(jwt));
+        }
+        return ApiResponse.onSuccess("심사 업무 현황을 조회했습니다.", summaryService.review(jwt));
+    }
+
     @GetMapping("/review")
     @Operation(summary = "심사 대시보드 업무 현황 조회",
             description = "공통 항목 + 신보 심사 중, 오늘 처리")

@@ -68,7 +68,7 @@ class CounterpartyControllerTest {
 
     @Test
     void detailReturnsPublicFieldsAndDirectionalCounts() throws Exception {
-        var peer = new PublicCompanyResponse(2L, "정밀", null, null, "124-81-20011",
+        var peer = new PublicCompanyResponse(2L, "정밀", null, (String) null, "124-81-20011",
                 null, null, null, null, null);
         when(companies.findPublicDetail(2L, 1L, CompanyStatus.APPROVED))
                 .thenReturn(java.util.Optional.of(new PublicCompanyDetailResponse(peer, 0, 3)));

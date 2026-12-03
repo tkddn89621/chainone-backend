@@ -48,7 +48,7 @@ class LoanControllerTest {
                 new BigDecimal("320000000"), LoanStatus.REQUESTED, LocalDateTime.of(2026, 11, 22, 15, 30),
                 null, null)));
 
-        mockMvc.perform(get("/api/v1/loans")
+        mockMvc.perform(get("/api/v1/employees/loans")
                         .param("status", "REQUESTED,HOLD")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_REVIEWER"))))
                 .andExpect(status().isOk())
@@ -67,7 +67,7 @@ class LoanControllerTest {
     void adminCanGetLoanList() throws Exception {
         when(loanService.getLoans(null, "청운", 902L)).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/v1/loans")
+        mockMvc.perform(get("/api/v1/employees/loans")
                         .param("companyName", "청운")
                         .param("companyId", "902")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
@@ -77,7 +77,7 @@ class LoanControllerTest {
 
     @Test
     void companyIsForbidden() throws Exception {
-        mockMvc.perform(get("/api/v1/loans")
+        mockMvc.perform(get("/api/v1/employees/loans")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_COMPANY"))))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
@@ -85,7 +85,7 @@ class LoanControllerTest {
 
     @Test
     void missingTokenIsUnauthorized() throws Exception {
-        mockMvc.perform(get("/api/v1/loans/14").param("reason", "승인 심사"))
+        mockMvc.perform(get("/api/v1/employees/loans/14").param("reason", "승인 심사"))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -94,7 +94,7 @@ class LoanControllerTest {
         when(loanService.getLoans("DONE", null, null))
                 .thenThrow(new GeneralException(LoanErrorCode.INVALID_LOAN_STATUS));
 
-        mockMvc.perform(get("/api/v1/loans")
+        mockMvc.perform(get("/api/v1/employees/loans")
                         .param("status", "DONE")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_REVIEWER"))))
                 .andExpect(status().isBadRequest())
@@ -112,7 +112,7 @@ class LoanControllerTest {
                 new LoanDetailResponse.CreditLimitInfo(9L, new BigDecimal("500000000"), BigDecimal.ZERO),
                 GradeStatus.WATCH));
 
-        mockMvc.perform(get("/api/v1/loans/14")
+        mockMvc.perform(get("/api/v1/employees/loans/14")
                         .param("reason", "승인 심사")
                         .with(jwt().jwt(token -> token.subject("EMPLOYEE:7"))
                                 .authorities(new SimpleGrantedAuthority("ROLE_REVIEWER"))))
@@ -130,7 +130,7 @@ class LoanControllerTest {
     void invalidReasonReturnsBadRequest() throws Exception {
         when(loanService.getLoan(14L, 7L, null)).thenThrow(new GeneralException(LoanErrorCode.INVALID_VIEW_REASON));
 
-        mockMvc.perform(get("/api/v1/loans/14")
+        mockMvc.perform(get("/api/v1/employees/loans/14")
                         .with(jwt().jwt(token -> token.subject("EMPLOYEE:7"))
                                 .authorities(new SimpleGrantedAuthority("ROLE_REVIEWER"))))
                 .andExpect(status().isBadRequest())

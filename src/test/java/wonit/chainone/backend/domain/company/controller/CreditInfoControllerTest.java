@@ -50,7 +50,7 @@ class CreditInfoControllerTest {
                         3, new BigDecimal("900000000"), new BigDecimal("340.00"),
                         false, true, false)));
 
-        mockMvc.perform(get("/api/v1/credit-infos")
+        mockMvc.perform(get("/api/v1/employees/credit-infos")
                         .param("gradeStatus", "EXCLUDED")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_REVIEWER"))))
                 .andExpect(status().isOk())
@@ -72,7 +72,7 @@ class CreditInfoControllerTest {
 
     @Test
     void nonReviewerIsForbidden() throws Exception {
-        mockMvc.perform(get("/api/v1/credit-infos")
+        mockMvc.perform(get("/api/v1/employees/credit-infos")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_COMPANY"))))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
@@ -80,7 +80,7 @@ class CreditInfoControllerTest {
 
     @Test
     void missingTokenIsUnauthorized() throws Exception {
-        mockMvc.perform(get("/api/v1/credit-infos"))
+        mockMvc.perform(get("/api/v1/employees/credit-infos"))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -89,7 +89,7 @@ class CreditInfoControllerTest {
         when(creditInfoService.getCreditInfos(null, "GOOD", null))
                 .thenThrow(new GeneralException(CreditInfoErrorCode.INVALID_GRADE_STATUS));
 
-        mockMvc.perform(get("/api/v1/credit-infos")
+        mockMvc.perform(get("/api/v1/employees/credit-infos")
                         .param("gradeStatus", "GOOD")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_REVIEWER"))))
                 .andExpect(status().isBadRequest())
@@ -103,7 +103,7 @@ class CreditInfoControllerTest {
                 new CreditInfoResponse(42L, 4L, "동진산업(주)", GradeStatus.EXCLUDED, new BigDecimal("0.094"),
                         3, new BigDecimal("900000000"), new BigDecimal("340.00"), false, true, false));
 
-        mockMvc.perform(post("/api/v1/companies/4/credit-infos")
+        mockMvc.perform(post("/api/v1/employees/companies/4/credit-infos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"hasTaxArrears":true,"reason":"국세청 체납 확인 (11-20)"}
@@ -119,7 +119,7 @@ class CreditInfoControllerTest {
 
     @Test
     void updateWithoutReasonReturnsBadRequest() throws Exception {
-        mockMvc.perform(post("/api/v1/companies/4/credit-infos")
+        mockMvc.perform(post("/api/v1/employees/companies/4/credit-infos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"hasTaxArrears":true,"reason":" "}
@@ -133,7 +133,7 @@ class CreditInfoControllerTest {
 
     @Test
     void updateWithNegativeValueReturnsBadRequest() throws Exception {
-        mockMvc.perform(post("/api/v1/companies/4/credit-infos")
+        mockMvc.perform(post("/api/v1/employees/companies/4/credit-infos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"revenue":-1,"reason":"사유"}
@@ -146,7 +146,7 @@ class CreditInfoControllerTest {
 
     @Test
     void nonReviewerCannotUpdate() throws Exception {
-        mockMvc.perform(post("/api/v1/companies/4/credit-infos")
+        mockMvc.perform(post("/api/v1/employees/companies/4/credit-infos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"hasTaxArrears":true,"reason":"사유"}
@@ -163,7 +163,7 @@ class CreditInfoControllerTest {
                 new CreditInfoLogResponse(118L, java.time.LocalDateTime.of(2026, 11, 20, 9, 31), 4L, "동진산업(주)",
                         "김하늘", "세금 체납 없음 → 있음", "국세청 체납 확인 (11-20)")));
 
-        mockMvc.perform(get("/api/v1/credit-infos/logs")
+        mockMvc.perform(get("/api/v1/employees/credit-infos/logs")
                         .param("companyName", "동진")
                         .param("from", "2026-11-01")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_REVIEWER"))))
@@ -178,7 +178,7 @@ class CreditInfoControllerTest {
 
     @Test
     void nonReviewerCannotGetCreditInfoLogs() throws Exception {
-        mockMvc.perform(get("/api/v1/credit-infos/logs")
+        mockMvc.perform(get("/api/v1/employees/credit-infos/logs")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_COMPANY"))))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));

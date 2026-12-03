@@ -23,7 +23,7 @@ import wonit.chainone.backend.global.code.GeneralSuccessCode;
 public class LoanController {
     private final LoanService loanService;
 
-    @GetMapping("/api/v1/loans")
+    @GetMapping("/api/v1/employees/loans")
     @Operation(summary = "[L0100·L0210·L0220·L0240] 대출 목록",
             description = "생산자금 대출 목록을 최근 신청 순으로 조회합니다. 은행 직원(REVIEWER, ADMIN)만 호출할 수 있습니다.")
     public ApiResponse<List<LoanSummaryResponse>> getLoans(
@@ -38,7 +38,7 @@ public class LoanController {
                 loanService.getLoans(status, companyName, companyId));
     }
 
-    @GetMapping("/api/v1/loans/{loanId}")
+    @GetMapping("/api/v1/employees/loans/{loanId}")
     @Operation(summary = "[L0230] 대출 상세",
             description = "조회 사유를 받아 대출 상세를 조회하고, 조회 기록을 처리 기록(log)에 남깁니다. "
                     + "은행 직원(REVIEWER, ADMIN)만 호출할 수 있습니다.")

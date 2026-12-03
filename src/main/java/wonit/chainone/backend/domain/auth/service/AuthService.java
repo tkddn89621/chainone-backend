@@ -35,7 +35,8 @@ public class AuthService {
         if (Boolean.TRUE.equals(company.getLocked()) || company.getStatus() != CompanyStatus.APPROVED) {
             throw new GeneralException(AuthErrorCode.ACCOUNT_UNAVAILABLE);
         }
-        return new LoginResponse(jwtTokenProvider.createAccessToken("COMPANY", company.getId(), "COMPANY"));
+        return new LoginResponse(jwtTokenProvider.createAccessToken("COMPANY", company.getId(), "COMPANY"),
+                "COMPANY", company.getId(), company.getLoginId(), company.getCompanyName(), "COMPANY");
     }
 
 
@@ -47,6 +48,7 @@ public class AuthService {
         if (!passwordEncoder.matches(request.password(), employee.getPassword())) {
             throw new GeneralException(AuthErrorCode.LOGIN_FAILED);
         }
-        return new LoginResponse(jwtTokenProvider.createAccessToken("EMPLOYEE", employee.getId(), employee.getRole().name()));
+        return new LoginResponse(jwtTokenProvider.createAccessToken("EMPLOYEE", employee.getId(), employee.getRole().name()),
+                "EMPLOYEE", employee.getId(), employee.getEmployeeNumber(), employee.getName(), employee.getRole().name());
     }
 }

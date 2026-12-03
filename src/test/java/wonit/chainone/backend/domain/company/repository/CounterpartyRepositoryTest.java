@@ -73,10 +73,10 @@ class CounterpartyRepositoryTest {
     @Test
     void searchesPublicFieldsAndFiltersIneligibleCompanies() {
         var self = save("정밀-self", CompanyStatus.APPROVED);
-        var peer = save("에이스정밀", CompanyStatus.APPROVED, "자동차 가공", "124-81-20011");
+        var peer = save("에이스정밀", CompanyStatus.APPROVED, wonit.chainone.backend.domain.company.enums.Industry.AUTO_PARTS, "124-81-20011");
         var pending = save("정밀-pending", CompanyStatus.PENDING);
         var rejected = save("정밀-rejected", CompanyStatus.REJECTED);
-        for (String query : java.util.List.of("", "정밀", "차 가", "81-200", "81200")) {
+        for (String query : java.util.List.of("", "정밀", "81-200", "81200")) {
             assertThat(companies.searchCompanies(self.getId(), CompanyStatus.APPROVED, query))
                     .extracting(PublicCompanyResponse::companyId).contains(peer.getId())
                     .doesNotContain(self.getId(), pending.getId(), rejected.getId());
@@ -87,7 +87,8 @@ class CounterpartyRepositoryTest {
         }
     }
 
-    private Company save(String name, CompanyStatus status, String industry, String businessNumber) {
+    private Company save(String name, CompanyStatus status,
+            wonit.chainone.backend.domain.company.enums.Industry industry, String businessNumber) {
         return companies.save(Company.builder().companyName(name).loginId("test-counterparty-" + name)
                 .industry(industry).businessNumber(businessNumber).password("unused").status(status).build());
     }

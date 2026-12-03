@@ -27,7 +27,7 @@ import wonit.chainone.backend.global.code.GeneralSuccessCode;
 public class CreditInfoController {
     private final CreditInfoService creditInfoService;
 
-    @GetMapping("/api/v1/credit-infos")
+    @GetMapping("/api/v1/employees/credit-infos")
     @Operation(summary = "[R0310] 기업 심사 정보 목록",
             description = "기업마다 가장 최근의 심사 정보와 최신 등급을 조회합니다. 심사 역할(REVIEWER)만 호출할 수 있습니다.")
     public ApiResponse<List<CreditInfoResponse>> getCreditInfos(
@@ -42,7 +42,7 @@ public class CreditInfoController {
                 creditInfoService.getCreditInfos(companyName, gradeStatus, flag));
     }
 
-    @GetMapping("/api/v1/credit-infos/logs")
+    @GetMapping("/api/v1/employees/credit-infos/logs")
     @Operation(summary = "[R0320] 기업 심사 정보 수정 이력",
             description = "기업 심사 정보 수정 기록을 최근 순으로 조회합니다. 수정 내용은 수정 전후 심사 정보를 비교해 만듭니다. "
                     + "심사 역할(REVIEWER)만 호출할 수 있습니다.")
@@ -60,7 +60,7 @@ public class CreditInfoController {
                 creditInfoService.getCreditInfoLogs(companyName, employeeName, from, to));
     }
 
-    @PostMapping("/api/v1/companies/{companyId}/credit-infos")
+    @PostMapping("/api/v1/employees/companies/{companyId}/credit-infos")
     @Operation(summary = "[R0311] 기업 심사 정보 수정",
             description = "기존 줄을 고치지 않고 심사 정보 새 줄을 추가합니다. 보내지 않은 값은 직전 값을 씁니다. "
                     + "수정 사유는 처리 기록(log)에 남습니다. 심사 역할(REVIEWER)만 호출할 수 있습니다.")
