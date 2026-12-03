@@ -9,6 +9,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
+# 로컬·시연용 기본 데이터. LOCAL_SEED=true일 때만 서버가 뜰 때 없는 데이터를 채운다
+seed:
+  local:
+    enabled: ${LOCAL_SEED:false}
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
 auth:
