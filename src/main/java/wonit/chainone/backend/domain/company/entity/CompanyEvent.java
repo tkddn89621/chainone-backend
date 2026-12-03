@@ -58,4 +58,12 @@ public class CompanyEvent extends BaseEntity {
         this.detail = detail;
         this.cancelled = false;
     }
+
+    // 잘못 등록한 이벤트를 취소한다. 기록은 지우지 않고 취소 표시만 한다.
+    public void cancel() {
+        if (cancelled) {
+            throw new IllegalStateException("Event is already cancelled");
+        }
+        this.cancelled = true;
+    }
 }

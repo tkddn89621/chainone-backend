@@ -13,4 +13,7 @@ public interface CompanyEventRepository extends JpaRepository<CompanyEvent, Long
             order by e.createdAt desc, e.id desc
             """)
     List<CompanyEvent> search(@Param("companyName") String companyName);
+
+    @Query("select e from CompanyEvent e join fetch e.company join fetch e.employee where e.id = :id")
+    java.util.Optional<CompanyEvent> findWithCompanyById(@Param("id") Long id);
 }

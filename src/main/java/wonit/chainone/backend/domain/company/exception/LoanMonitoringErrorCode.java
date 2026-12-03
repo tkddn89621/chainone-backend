@@ -11,6 +11,8 @@ import wonit.chainone.backend.global.code.BaseErrorCode;
 public enum LoanMonitoringErrorCode implements BaseErrorCode {
     COMPANY_NOT_FOUND(HttpStatus.NOT_FOUND, "COMPANY_NOT_FOUND", "기업을 찾을 수 없습니다."),
     OCCURRED_ON_IN_FUTURE(HttpStatus.BAD_REQUEST, "OCCURRED_ON_IN_FUTURE", "발생일은 오늘 이후일 수 없습니다."),
+    EVENT_NOT_FOUND(HttpStatus.NOT_FOUND, "EVENT_NOT_FOUND", "이벤트 신호를 찾을 수 없습니다."),
+    EVENT_ALREADY_CANCELLED(HttpStatus.CONFLICT, "EVENT_ALREADY_CANCELLED", "이미 취소한 이벤트 신호입니다."),
     ALERT_NOT_FOUND(HttpStatus.NOT_FOUND, "ALERT_NOT_FOUND", "경보를 찾을 수 없습니다."),
     ALERT_ENDED(HttpStatus.CONFLICT, "ALERT_ENDED", "이미 끝난 경보입니다."),
     INVALID_ALERT_ACTION(HttpStatus.BAD_REQUEST, "INVALID_ALERT_ACTION",

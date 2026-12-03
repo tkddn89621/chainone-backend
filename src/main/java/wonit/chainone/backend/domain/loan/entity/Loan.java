@@ -109,6 +109,16 @@ public class Loan extends BaseEntity {
         this.loanExpirationDate = expirationDate;
     }
 
+    // 승인 대기 중인 대출을 사유와 함께 보류한다. 보류한 대출은 다시 승인하거나 거절할 수 있다
+    public void hold(Employee reviewer, String reason) {
+        if (status != LoanStatus.REQUESTED) {
+            throw new IllegalStateException("Only requested loans can be held");
+        }
+        this.employee = reviewer;
+        this.status = LoanStatus.HOLD;
+        this.reviewReason = reason;
+    }
+
     // 심사 대기 중인 신청을 사유와 함께 거절한다. status는 정해진 거절 값이 없어 그대로 둔다
     public void reject(Employee reviewer, String reason) {
         if (reviewStatus != LoanReviewStatus.PENDING) {

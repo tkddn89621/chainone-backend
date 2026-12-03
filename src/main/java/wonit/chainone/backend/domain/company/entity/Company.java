@@ -165,5 +165,12 @@ public class Company extends BaseEntity {
         this.reportCode = reportCode;
         this.alertCode = alertCode;
     }
-}
 
+    // 비밀번호 변경. 암호화한 값을 넣는다.
+    public void changePassword(String encodedPassword) {
+        if (encodedPassword == null || encodedPassword.isBlank()) {
+            throw new IllegalArgumentException("Password is required");
+        }
+        this.password = encodedPassword;
+    }
+}

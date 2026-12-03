@@ -108,6 +108,22 @@ public class LimitApplication extends BaseEntity {
                 && first.getId().equals(second.getId()));
     }
 
+    // 담당자가 한도 심사 판정을 확정한다. 통과면 신보 심사 중, 제외면 은행 심사 제외로 바뀐다.
+    public void decide(ReviewResult result, String reason) {
+        if (status != LimitApplicationStatus.SUBMITTED && status != LimitApplicationStatus.REVIEWING) {
+            throw new IllegalStateException("Only applications under review can be decided");
+        }
+        this.reviewResult = result;
+        if (result == ReviewResult.PASS) {
+            this.status = LimitApplicationStatus.PENDING_GUARANTEE;
+        } else {
+            this.status = LimitApplicationStatus.BANK_REJECTED;
+            if (reason != null) {
+                this.excludeReason = reason;
+            }
+        }
+    }
+
     public void applyGuaranteeResult(boolean approved) {
         if (status != LimitApplicationStatus.PENDING_GUARANTEE) {
             throw new IllegalStateException("Guarantee result can only be applied while pending guarantee");
