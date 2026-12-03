@@ -103,6 +103,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/employees/review/**").hasRole("REVIEWER")
                         .requestMatchers(employeeOperationsEndpoints).hasRole("ADMIN")
                         .requestMatchers("/api/v1/employees/**").hasAnyRole("ADMIN", "REVIEWER")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/credit-infos", "/api/v1/credit-infos/logs")
+                                .hasRole("REVIEWER")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/companies/{companyId}/credit-infos").hasRole("REVIEWER")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))

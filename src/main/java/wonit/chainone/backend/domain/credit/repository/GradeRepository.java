@@ -29,4 +29,6 @@ public interface GradeRepository extends JpaRepository<Grade, Long> {
             order by g.calculatedAt desc, g.id desc
             """)
     List<Grade> findRecentAnyForCompanies(@Param("companyIds") Collection<Long> companyIds);
+
+    List<Grade> findByCompanyIdInOrderByCalculatedAtDescIdDesc(Collection<Long> companyIds);
 }
