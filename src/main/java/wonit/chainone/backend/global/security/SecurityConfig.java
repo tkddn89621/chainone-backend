@@ -15,13 +15,14 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidationException;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -70,7 +71,23 @@ public class SecurityConfig {
                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/employees/companies/{companyId}/reject"),
                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/v1/employees/companies/locks"),
                 PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/v1/employees/logs"));
+        var counterparties = PathPatternRequestMatcher.withDefaults().matcher(
+                org.springframework.http.HttpMethod.GET, "/api/v1/companies/counterparties");
+        var companySearch = PathPatternRequestMatcher.withDefaults().matcher(
+                org.springframework.http.HttpMethod.GET, "/api/v1/companies/counterparties/search");
+        var companyDetail = PathPatternRequestMatcher.withDefaults().matcher(
+                org.springframework.http.HttpMethod.GET, "/api/v1/companies/counterparties/{companyId:-?[0-9]+}");
         AuthenticationEntryPoint authenticationEntryPoint = (request, response, error) -> {
+            AuthErrorCode code = AuthErrorCode.TOKEN_INVALID;
+            if (counterparties.matches(request) || companySearch.matches(request) || companyDetail.matches(request)) {
+                if (request.getHeader("Authorization") == null) {
+                    code = AuthErrorCode.TOKEN_NOT_EXIST;
+                } else if (error.getCause() instanceof JwtValidationException validation
+                        && validation.getErrors().stream().anyMatch(detail ->
+                                detail.getDescription() != null && detail.getDescription().startsWith("Jwt expired at"))) {
+                    code = AuthErrorCode.TOKEN_EXPIRED;
+                }
+            }
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             AuthErrorCode authError = AuthErrorCode.TOKEN_INVALID;
@@ -88,6 +105,7 @@ public class SecurityConfig {
             }
             jsonMapper.writeValue(response.getOutputStream(),
                     ApiResponse.onFailure(authError, null));
+                    ApiResponse.onFailure(code, null));
         };
 
         http.csrf(csrf -> csrf.disable())
