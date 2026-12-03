@@ -147,6 +147,8 @@ public class SecurityConfig {
                         .requestMatchers(orderRegistration, orderAcceptance, deliveryRegistration,
                                 receiptConfirmation, paymentRegistration, paymentConfirmation, paymentNotReceived,
                                 orderCancellation, orderRejection).hasRole("COMPANY")
+                        .requestMatchers("/api/v1/companies/loans", "/api/v1/companies/limit-applications",
+                                "/api/v1/companies/grade").hasRole("COMPANY")
                         .requestMatchers("/api/v1/employees/**").hasAnyRole("ADMIN", "REVIEWER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/credit-infos", "/api/v1/credit-infos/logs")
                                 .hasRole("REVIEWER")

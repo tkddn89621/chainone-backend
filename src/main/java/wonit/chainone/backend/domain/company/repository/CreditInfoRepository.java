@@ -31,4 +31,6 @@ public interface CreditInfoRepository extends JpaRepository<CreditInfo, Long> {
 
     /** 여러 기업의 credit_info 전체를 오래된 순으로 조회합니다. (수정 이력의 직전 줄 비교용) */
     List<CreditInfo> findByCompanyIdInOrderByIdAsc(Collection<Long> companyIds);
+
+    Optional<CreditInfo> findFirstByCompanyIdOrderByIdDesc(Long companyId);
 }

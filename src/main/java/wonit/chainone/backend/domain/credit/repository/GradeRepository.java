@@ -2,6 +2,7 @@ package wonit.chainone.backend.domain.credit.repository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -46,4 +47,7 @@ public interface GradeRepository extends JpaRepository<Grade, Long> {
             )
             """)
     List<Grade> findLatestByCompanyIds(@Param("companyIds") Collection<Long> companyIds);
+    List<Grade> findRecentForCompanies(@Param("companyIds") Collection<Long> companyIds);
+
+    Optional<Grade> findFirstByCompanyIdOrderByCalculatedAtDescIdDesc(Long companyId);
 }
