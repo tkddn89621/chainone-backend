@@ -51,4 +51,19 @@ public interface AlertRepository extends JpaRepository<Alert, Long> {
 
     @Query("select a from Alert a join fetch a.company where a.id = :alertId")
     Optional<Alert> findWithCompanyById(@Param("alertId") Long alertId);
+            select a from Alert a join fetch a.company
+            where a.company.id in :companyIds and (a.endAt is null or a.endAt > :now)
+            order by a.totalScore desc, a.id desc
+            """)
+    List<Alert> findCurrentByCompanies(@Param("companyIds") Collection<Long> companyIds,
+                                       @Param("now") LocalDateTime now);
+
+    @Query("""
+            select a from Alert a join fetch a.company
+            where a.company.id in :companyIds and a.endAt <= :now and a.endAt >= :since
+            order by a.endAt desc, a.id desc
+            """)
+    List<Alert> findResolvedByCompanies(@Param("companyIds") Collection<Long> companyIds,
+                                        @Param("since") LocalDateTime since,
+                                        @Param("now") LocalDateTime now);
 }
