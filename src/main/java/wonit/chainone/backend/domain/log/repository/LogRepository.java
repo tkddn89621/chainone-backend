@@ -58,4 +58,5 @@ public interface LogRepository extends JpaRepository<Log, Long> {
             @Param("from") LocalDateTime from,
             @Param("to") LocalDateTime to
     );
+
 }
