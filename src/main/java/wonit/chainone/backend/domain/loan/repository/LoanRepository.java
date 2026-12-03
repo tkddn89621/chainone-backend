@@ -103,4 +103,11 @@ public interface LoanRepository extends JpaRepository<Loan, Long> {
             where l.id = :loanId
             """)
     Optional<Loan> findForApproval(@Param("loanId") Long loanId);
+    // 거절할 대출을 잠그고 대출 받은 기업까지 읽는다
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select l from Loan l join fetch l.order o join fetch o.supplier
+            where l.id = :loanId
+            """)
+    Optional<Loan> findForReview(@Param("loanId") Long loanId);
 }
