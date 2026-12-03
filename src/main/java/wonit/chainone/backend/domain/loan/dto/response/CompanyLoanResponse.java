@@ -15,6 +15,8 @@ public record CompanyLoanResponse(
         LocalDateTime createdAt,
         LocalDate loanExecutionDate,
         LocalDate loanExpirationDate,
-        LocalDateTime repaidAt
+        LocalDateTime repaidAt,
+        // 보류 사유 (status가 HOLD일 때만 값이 있음)
+        String reviewReason
 ) {
 }

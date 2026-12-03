@@ -81,7 +81,7 @@ class CompanyFundsControllerTest {
     void companyCanReadLoansLimitsAndGrade() throws Exception {
         when(loanService.myLoans(3L)).thenReturn(List.of(new CompanyLoanResponse(12L, 2026L, "PO-2026",
                 "도어 트림 패널", new BigDecimal("600000000"), LoanStatus.EXECUTED,
-                LocalDateTime.of(2026, 11, 4, 10, 0), null, null, null)));
+                LocalDateTime.of(2026, 11, 4, 10, 0), null, null, null, null)));
         when(limitService.myLimits(3L)).thenReturn(List.of(new CompanyLimitResponse(12L, "세원기공(주)", null,
                 CompanyLimitResponse.NONE, null, null, null, null)));
         when(gradeService.myGrade(3L)).thenReturn(new CompanyGradeResponse(40L, GradeStatus.STABLE,

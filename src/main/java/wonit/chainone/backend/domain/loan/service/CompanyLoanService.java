@@ -101,7 +101,8 @@ public class CompanyLoanService {
                 .map(loan -> new CompanyLoanResponse(
                         loan.getId(), loan.getOrder().getId(), loan.getOrder().getOrderNumber(),
                         loan.getOrder().getItemName(), loan.getLoanAmount(), loan.getStatus(), loan.getCreatedAt(),
-                        loan.getLoanExecutionDate(), loan.getLoanExpirationDate(), repaidAt.get(loan.getId())))
+                        loan.getLoanExecutionDate(), loan.getLoanExpirationDate(), repaidAt.get(loan.getId()),
+                        loan.getStatus() == LoanStatus.HOLD ? loan.getReviewReason() : null))
                 .toList();
     }
 }
