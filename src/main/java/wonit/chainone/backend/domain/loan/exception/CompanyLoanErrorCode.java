@@ -14,6 +14,8 @@ public enum CompanyLoanErrorCode implements BaseErrorCode {
     LOAN_ALREADY_EXISTS(HttpStatus.CONFLICT, "LOAN_ALREADY_EXISTS", "이미 생산자금을 신청한 발주입니다."),
     CREDIT_LIMIT_NOT_FOUND(HttpStatus.CONFLICT, "CREDIT_LIMIT_NOT_FOUND", "발주처에 대한 승인 한도가 없습니다."),
     CREDIT_LIMIT_EXPIRED(HttpStatus.CONFLICT, "CREDIT_LIMIT_EXPIRED", "한도의 보증 기간이 끝났습니다."),
+    LOAN_AMOUNT_EXCEEDED(HttpStatus.BAD_REQUEST, "LOAN_AMOUNT_EXCEEDED",
+            "신청 금액이 신청 가능 금액(발주금액의 80%와 한도 잔액 중 작은 금액)을 넘습니다."),
     CREDIT_LIMIT_INSUFFICIENT(HttpStatus.CONFLICT, "CREDIT_LIMIT_INSUFFICIENT", "한도 잔액이 부족합니다.");
 
     private final HttpStatus httpStatus;

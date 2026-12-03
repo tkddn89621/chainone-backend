@@ -106,6 +106,34 @@ class CompanyLoanServiceTest {
     }
 
     @Test
+    void applyUsesRequestedAmountWhenWithinMaximum() {
+        Order order = order(2047L, "680000000", LocalDateTime.of(2026, 11, 20, 9, 0));
+        CreditLimit limit = limit(22L, "2200000000", "1000000000", LocalDate.now().plusYears(1));
+        when(orders.findWithPartiesById(2047L)).thenReturn(Optional.of(order));
+        when(limits.findLatestForUpdate(eq(3L), eq(7L), any(Pageable.class))).thenReturn(List.of(limit));
+        when(loans.sumPendingAmountByCreditLimit(22L)).thenReturn(BigDecimal.ZERO);
+        when(loans.saveAndFlush(any(Loan.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        LoanApplyResponse result = service.apply(3L, 2047L, new BigDecimal("200000000.9"));
+
+        assertEquals(0, new BigDecimal("200000000").compareTo(result.loanAmount()));
+    }
+
+    @Test
+    void applyRejectsRequestedAmountAboveMaximum() {
+        Order order = order(2047L, "680000000", LocalDateTime.of(2026, 11, 20, 9, 0));
+        CreditLimit limit = limit(22L, "2200000000", "1000000000", LocalDate.now().plusYears(1));
+        when(orders.findWithPartiesById(2047L)).thenReturn(Optional.of(order));
+        when(limits.findLatestForUpdate(eq(3L), eq(7L), any(Pageable.class))).thenReturn(List.of(limit));
+        when(loans.sumPendingAmountByCreditLimit(22L)).thenReturn(BigDecimal.ZERO);
+
+        // 발주금액 6.8억의 80%는 5.44억이다
+        assertError(CompanyLoanErrorCode.LOAN_AMOUNT_EXCEEDED,
+                () -> service.apply(3L, 2047L, new BigDecimal("544000001")));
+        verify(loans, never()).saveAndFlush(any());
+    }
+
+    @Test
     void applyRejectsWhenLimitIsUsedUp() {
         Order order = order(2047L, "680000000", LocalDateTime.of(2026, 11, 20, 9, 0));
         CreditLimit limit = limit(22L, "1000000000", "800000000", LocalDate.now().plusYears(1));

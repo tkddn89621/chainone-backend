@@ -38,8 +38,15 @@ public class CompanyLoanService {
     private final LoanRepository loanRepository;
     private final LoanRepaymentRepository repaymentRepository;
 
+    // 금액을 정하지 않은 신청: 받을 수 있는 최대 금액으로 신청한다
     @Transactional
     public LoanApplyResponse apply(Long companyId, Long orderId) {
+        return apply(companyId, orderId, null);
+    }
+
+    // requestedAmount가 있으면 그 금액으로 신청한다. 최대 금액(발주금액의 80%와 한도 잔액 중 작은 값)을 넘을 수 없다
+    @Transactional
+    public LoanApplyResponse apply(Long companyId, Long orderId, BigDecimal requestedAmount) {
         Order order = orderRepository.findWithPartiesById(orderId)
                 .orElseThrow(() -> new GeneralException(CompanyLoanErrorCode.ORDER_NOT_FOUND));
         if (!companyId.equals(order.getSupplier().getId())) {
@@ -69,9 +76,17 @@ public class CompanyLoanService {
                 .subtract(creditLimit.getUsedAmount())
                 .subtract(loanRepository.sumPendingAmountByCreditLimit(creditLimit.getId()));
         BigDecimal requested = order.getOrderAmount().multiply(LOAN_RATIO).setScale(0, RoundingMode.DOWN);
-        BigDecimal loanAmount = requested.min(available);
-        if (loanAmount.signum() <= 0) {
+        BigDecimal maxAmount = requested.min(available);
+        if (maxAmount.signum() <= 0) {
             throw new GeneralException(CompanyLoanErrorCode.CREDIT_LIMIT_INSUFFICIENT);
+        }
+        BigDecimal loanAmount = maxAmount;
+        if (requestedAmount != null) {
+            // 원 단위 아래는 버린다
+            loanAmount = requestedAmount.setScale(0, RoundingMode.DOWN);
+            if (loanAmount.signum() <= 0 || loanAmount.compareTo(maxAmount) > 0) {
+                throw new GeneralException(CompanyLoanErrorCode.LOAN_AMOUNT_EXCEEDED);
+            }
         }
 
         Loan loan = loanRepository.saveAndFlush(Loan.builder()

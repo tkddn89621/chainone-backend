@@ -28,13 +28,15 @@ public class CompanyLoanController {
 
     @PostMapping
     @Operation(summary = "생산자금 신청",
-            description = "수락된 받은 발주를 근거로 발주금액의 80%까지, 발주처 한도 잔액 안에서 신청합니다. 여신 담당자 승인 전까지 승인 대기(REQUESTED)입니다.")
+            description = "수락된 받은 발주를 근거로 발주금액의 80%까지, 발주처 한도 잔액 안에서 신청합니다. amount를 보내면 그 금액으로, 비우면 받을 수 있는 최대 금액으로 신청합니다. 여신 담당자 승인 전까지 승인 대기(REQUESTED)입니다.")
     public ApiResponse<LoanApplyResponse> apply(
             @Valid @RequestBody LoanApplyRequest request,
             @AuthenticationPrincipal Jwt jwt
     ) {
-        return ApiResponse.onSuccess("생산자금을 신청했습니다.",
-                loanService.apply(CurrentCompany.id(jwt), request.orderId()));
+        Long companyId = CurrentCompany.id(jwt);
+        return ApiResponse.onSuccess("생산자금을 신청했습니다.", request.amount() == null
+                ? loanService.apply(companyId, request.orderId())
+                : loanService.apply(companyId, request.orderId(), request.amount()));
     }
 
     @GetMapping
