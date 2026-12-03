@@ -50,4 +50,6 @@ public interface GradeRepository extends JpaRepository<Grade, Long> {
     List<Grade> findRecentForCompanies(@Param("companyIds") Collection<Long> companyIds);
 
     Optional<Grade> findFirstByCompanyIdOrderByCalculatedAtDescIdDesc(Long companyId);
+
+    Optional<Grade> findFirstByCompanyIdOrderByIdDesc(Long companyId);
 }
