@@ -12,6 +12,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -130,6 +132,7 @@ public class SecurityConfig {
             jsonMapper.writeValue(response.getOutputStream(),
                     ApiResponse.onFailure(authError, null));
                     ApiResponse.onFailure(code, null));
+                    ApiResponse.onFailure(resolveAuthErrorCode(error), null));
         };
 
         http.csrf(csrf -> csrf.disable())
@@ -168,5 +171,17 @@ public class SecurityConfig {
                                     ApiResponse.onFailure(AuthErrorCode.ACCESS_DENIED, null));
                         }));
         return http.build();
+    }
+
+    // 토큰 없음/만료/위조를 구분해 응답 코드를 정한다.
+    static AuthErrorCode resolveAuthErrorCode(AuthenticationException error) {
+        if (!(error instanceof OAuth2AuthenticationException)) {
+            return AuthErrorCode.TOKEN_NOT_EXIST;
+        }
+        String message = error.getMessage();
+        if (message != null && message.contains("expired")) {
+            return AuthErrorCode.TOKEN_EXPIRED;
+        }
+        return AuthErrorCode.TOKEN_INVALID;
     }
 }
